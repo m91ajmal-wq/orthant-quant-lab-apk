@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orthant // Phase 1 Quant Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span></div>
+        <div>
+          <h1>ORTHANT // PHASE 1 LAB</h1>
+          <p class="subtitle">OFFLINE WEBVIEW · 4 MODELS · SEEDED SYNTHETIC TAPE</p>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <span id="conn-badge" class="badge badge-live">OFFLINE</span>
+        <span id="status-badge" class="badge badge-live">LIVE</span>
+        <span id="bar-readout" class="mono dim">BAR 0</span>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Simulation controls and summary metrics">
+      <div class="kpis">
+        <div class="kpi">
+          <span class="kpi-label">vol ×</span>
+          <span id="kpi-vol" class="kpi-val">—</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">jump var</span>
+          <span id="kpi-jump" class="kpi-val">—</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">HRP vs EW</span>
+          <span id="kpi-hrp" class="kpi-val">—</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">best venue</span>
+          <span id="kpi-bandit" class="kpi-val">—</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btn-pause" type="button" class="btn">PAUSE</button>
+        <button id="btn-step" type="button" class="btn">STEP</button>
+        <button id="btn-speed" type="button" class="btn">SPEED 1×</button>
+        <button id="btn-refit" type="button" class="btn btn-accent">REFIT</button>
+        <button id="btn-reset" type="button" class="btn">RESET</button>
+        <span id="seed-readout" class="seed-pill mono">SEED —</span>
+      </div>
+    </section>
+
+    <main class="grid">
+      <article class="panel" id="panel-pf">
+        <header class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-id">M01</span>
+            <div>
+              <h2>PARTICLE FILTER</h2>
+              <p class="panel-sub">HIDDEN STOCHASTIC VOLATILITY</p>
+            </div>
+          </div>
+          <span class="panel-tag tag-live">LIVE</span>
+        </header>
+
+        <div class="panel-body">
+          <div class="panel-info">
+            <ol class="notes">
+              <li>log vol AR(1) mean-reverts around 1.40</li>
+              <li>weights &prop; folded-normal likelihood</li>
+              <li>systematic resample when ESS &lt; N/2</li>
+            </ol>
+            <table class="metrics" aria-label="Particle Filter metrics">
+              <thead>
+                <tr>
+                  <th>PARAMETER</th>
+                  <th class="num">EST.</th>
+                  <th class="num">S.E.</th>
+                  <th class="num">TRUE</th>
+                </tr>
+              </thead>
+              <tbody id="metrics-pf"></tbody>
+            </table>
+          </div>
+
+          <div class="plot-wrap">
+            <canvas id="canvas-pf" aria-label="Particle Filter volatility estimate vs true value"></canvas>
+            <div class="plot-legend">
+              <span><i class="swatch sw-good"></i>est.</span>
+              <span><i class="swatch sw-signal"></i>5–95% band + particles</span>
+              <span><i class="swatch sw-warn"></i>true</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="panel-out">
+          <span class="out-label">OUTPUT</span>
+          <span id="output-pf" class="out-text">—</span>
+        </footer>
+      </article>
+
+      <article class="panel" id="panel-merton">
+        <header class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-id">M02</span>
+            <div>
+              <h2>MERTON JUMPS</h2>
+              <p class="panel-sub">JUMP-DIFFUSION ESTIMATION</p>
+            </div>
+          </div>
+          <span id="tag-merton" class="panel-tag tag-live">LIVE</span>
+        </header>
+
+        <div class="panel-body">
+          <div class="panel-info">
+            <ol class="notes">
+              <li>dS/S = &sigma;<sub>t</sub> dW + J dN(&lambda;)</li>
+              <li>MAD threshold separates jumps from calm bars</li>
+              <li>amber lines = detected · top ticks = true</li>
+            </ol>
+            <table class="metrics" aria-label="Merton Jumps metrics">
+              <thead>
+                <tr>
+                  <th>PARAMETER</th>
+                  <th class="num">EST.</th>
+                  <th class="num">S.E.</th>
+                  <th class="num">TRUE</th>
+                </tr>
+              </thead>
+              <tbody id="metrics-merton"></tbody>
+            </table>
+          </div>
+
+          <div class="plot-wrap">
+            <canvas id="canvas-merton" aria-label="Merton jump-diffusion price path and return histogram"></canvas>
+            <div class="plot-legend">
+              <span><i class="swatch sw-signal"></i>price</span>
+              <span><i class="swatch sw-warn"></i>detected jump</span>
+              <span><i class="swatch sw-bad"></i>true tick</span>
+              <span><i class="swatch sw-good"></i>calm bins</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="panel-out">
+          <span class="out-label">OUTPUT</span>
+          <span id="output-merton" class="out-text">—</span>
+        </footer>
+      </article>
+
+      <article class="panel" id="panel-hrp">
+        <header class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-id">M03</span>
+            <div>
+              <h2>HIERARCHICAL RISK PARITY</h2>
+              <p class="panel-sub">AVERAGE-LINKAGE TREE &amp; BISECTION</p>
+            </div>
+          </div>
+          <span class="panel-tag tag-fit">FIT</span>
+        </header>
+
+        <div class="panel-body">
+          <div class="panel-info">
+            <ol class="notes">
+              <li>distance d = &radic;((1 &minus; &rho;)/2) on 24 assets</li>
+              <li>recursive inverse-variance cluster bisection</li>
+              <li>TRUE = exact factor-&Sigma; variance of weights</li>
+            </ol>
+            <table class="metrics" aria-label="Hierarchical Risk Parity metrics">
+              <thead>
+                <tr>
+                  <th>PARAMETER</th>
+                  <th class="num">EST.</th>
+                  <th class="num">S.E.</th>
+                  <th class="num">TRUE</th>
+                </tr>
+              </thead>
+              <tbody id="metrics-hrp"></tbody>
+            </table>
+          </div>
+
+          <div class="plot-wrap">
+            <canvas id="canvas-hrp" aria-label="HRP dendrogram and asset weight bars"></canvas>
+            <div class="plot-legend">
+              <span><i class="swatch sw-signal"></i>dendrogram</span>
+              <span><i class="swatch sw-good"></i>HRP weights (sum = 100%)</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="panel-out">
+          <span class="out-label">OUTPUT</span>
+          <span id="output-hrp" class="out-text">—</span>
+        </footer>
+      </article>
+
+      <article class="panel" id="panel-thompson">
+        <header class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-id">M04</span>
+            <div>
+              <h2>THOMPSON SAMPLING</h2>
+              <p class="panel-sub">BETA-BERNOULLI VENUE BANDIT</p>
+            </div>
+          </div>
+          <span class="panel-tag tag-live">LIVE</span>
+        </header>
+
+        <div class="panel-body">
+          <div class="panel-info">
+            <ol class="notes">
+              <li>sample &theta;<sub>k</sub> ~ Beta(&alpha;<sub>k</sub>, &beta;<sub>k</sub>), route to max</li>
+              <li>dashed vertical ticks mark true fill rates</li>
+              <li>bottom band: bandit regret vs random</li>
+            </ol>
+            <table class="metrics" aria-label="Thompson Sampling metrics">
+              <thead>
+                <tr>
+                  <th>PARAMETER</th>
+                  <th class="num">EST.</th>
+                  <th class="num">S.E.</th>
+                  <th class="num">TRUE</th>
+                </tr>
+              </thead>
+              <tbody id="metrics-thompson"></tbody>
+            </table>
+          </div>
+
+          <div class="plot-wrap">
+            <canvas id="canvas-thompson" aria-label="Thompson Sampling Beta posteriors and regret curve"></canvas>
+            <div class="plot-legend">
+              <span><i class="swatch sw-good"></i>DARK</span>
+              <span><i class="swatch sw-signal"></i>LIT</span>
+              <span><i class="swatch sw-warn"></i>MID</span>
+              <span><i class="swatch sw-bad"></i>RFQ</span>
+              <span><i class="swatch sw-ink"></i>regret</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="panel-out">
+          <span class="out-label">OUTPUT</span>
+          <span id="output-thompson" class="out-text">—</span>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
